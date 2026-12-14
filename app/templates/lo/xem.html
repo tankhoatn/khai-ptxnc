@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head">
+  <h1>Lô {{ lo.ma_lo }}</h1>
+  <div>
+    <a class="btn" href="/lo/{{ lo.id }}/bao-cao.xlsx">Xuất báo cáo Excel</a>
+  </div>
+</div>
+<p class="muted">
+  Ngày khai {{ lo.ngay_khai|ngay }} · {{ lo.cua_khau.ten }} ({{ lo.cua_khau.ma_dia_diem_xep_hang }}, {{ lo.cua_khau.ten_dia_diem_xep_hang }})
+  · Giấy phép {{ lo.giay_phep.so_giay_phep }} cấp {{ lo.giay_phep.ngay_cap|ngay }}, thời hạn {{ lo.giay_phep.thoi_han(lo.ngay_khai)|ngay }}
+  · {% if lo.che_do_nop == 'luu_nhap' %}<b>Chạy thử: lưu nháp</b>{% else %}Lưu và nộp{% endif %}
+</p>
+<p class="tags">
+  {% for k, v in dem.items() %}<span class="tt tt-{{ k }}">{{ TT_DONG.NHAN[k] }}: {{ v }}</span>{% endfor %}
+</p>
+
+<details class="card" {% if not lo.dong %}open{% endif %}>
+  <summary><b>Nhập dòng</b> (dán từ Excel hoặc tải file)</summary>
+  <p class="muted">Mỗi dòng là một tờ khai hàng. Xe chở nhiều tờ khai: dòng sau để trống CCCD và biển số.
+    Ngày và trọng lượng tờ khai hàng chỉ cần nhập lần đầu. <a href="/lo/mau-nhap.xlsx">Tải file mẫu</a>.</p>
+  <p class="muted">Thứ tự cột khi dán không có tiêu đề: {% for c, nhan in cot_nhap %}{{ nhan }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  <form method="post" action="/lo/{{ lo.id }}/nhap" enctype="multipart/form-data">
+    <textarea name="bang" rows="8" placeholder="Dán các dòng từ Excel vào đây"></textarea>
+    <div class="inline"><input type="file" name="tep" accept=".xlsx,.csv,.txt"><button>Thêm vào lô</button></div>
+  </form>
+</details>
+
+<section class="card">
+  <form method="post" action="/lo/{{ lo.id }}/chung-tu" enctype="multipart/form-data" class="inline">
+    <span>Chứng từ 5.4 dùng chung cho cả lô:
+      {% if lo.chung_tu_chung %}<b>đã có</b>{% else %}<span class="warn">chưa có</span>{% endif %}</span>
+    <input type="file" name="tep" accept=".jpg,.jpeg,.png,.pdf" required>
+    <button>Tải lên</button>
+  </form>
+</section>
+
+<div class="actions">
+  <form method="post" action="/lo/{{ lo.id }}/kiem-tra"><button>Kiểm tra lô</button></form>
+  {% if dem.get(TT_DONG.CHO_XAC_NHAN) %}
+  <form method="post" action="/lo/{{ lo.id }}/xac-nhan-tat-ca"><button class="warn">Xác nhận mọi cảnh báo</button></form>
+  {% endif %}
+  <button disabled title="Robot khai kv17 có trong bản kế tiếp">Khai tự động ({{ dem.get(TT_DONG.SAN_SANG, 0) }} xe sẵn sàng)</button>
+</div>
+
+<div class="scroll">
+<table class="lo">
+  <tr><th>#</th><th>Tài xế</th><th>Xe / rơ moóc</th><th>Loại hình</th><th>Tờ khai hàng</th><th>Tổng (kg)</th><th>Trạng thái</th><th>Kiểm tra</th><th></th></tr>
+  {% for d in lo.dong %}
+  {% set kq = d.ket_qua_kiem_tra or [] %}
+  <tr class="row-{{ d.trang_thai }}">
+    <td>{{ d.stt }}</td>
+    <td>
+      {% if d.tai_xe %}{{ d.tai_xe.ho_ten }}<br><small>{{ d.so_giay_to_tai_xe }}</small>
+      {% else %}<span class="err">{{ d.so_giay_to_tai_xe or '(trống)' }}</span>
+        {% if d.so_giay_to_tai_xe %}<br><a href="/danh-muc/tai-xe/moi?so_giay_to={{ d.so_giay_to_tai_xe }}&quay_ve=/lo/{{ lo.id }}">+ Thêm tài xế</a>{% endif %}
+      {% endif %}
+    </td>
+    <td>
+      {% if d.xe %}{{ d.xe.bien_kiem_soat }}{% else %}<span class="err">{{ d.bien_kiem_soat or '(trống)' }}</span>
+        {% if d.bien_kiem_soat %}<br><a href="/danh-muc/phuong-tien/moi?bien_kiem_soat={{ d.bien_kiem_soat }}&quay_ve=/lo/{{ lo.id }}">+ Thêm xe</a>{% endif %}
+      {% endif %}
+      {% if d.ro_mooc %}<br><small>RM {{ d.ro_mooc.bien_kiem_soat }}</small>{% endif %}
+    </td>
+    <td>{{ d.loai_hinh or '' }}</td>
+    <td>{% for h in d.hang %}<div><small>{{ h.so_to_khai }}: {{ h.trong_luong_tren_xe_kg|so }}</small></div>{% endfor %}</td>
+    <td class="num">{{ d.khoi_luong_kg|so }}</td>
+    <td><span class="tt tt-{{ d.trang_thai }}">{{ d.nhan_trang_thai }}</span>
+      {% if d.so_to_khai_hq %}<br><small>{{ d.so_to_khai_hq }}</small>{% endif %}</td>
+    <td class="kq">
+      {% for l in kq %}<div class="{{ 'err' if l.muc == 'chan' else 'warn' }}">{{ l.ma }} {{ l.thong_bao }}</div>{% endfor %}
+    </td>
+    <td class="nowrap">
+      <a href="/lo/{{ lo.id }}/dong/{{ d.id }}">Chi tiết</a>
+      {% if d.trang_thai == TT_DONG.CHO_XAC_NHAN %}
+      <form method="post" action="/lo/{{ lo.id }}/dong/{{ d.id }}/xac-nhan"><button class="small warn">Xác nhận</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="9" class="muted">Lô chưa có dòng nào</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

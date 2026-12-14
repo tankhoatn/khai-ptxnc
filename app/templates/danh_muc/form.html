@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% if obj %}Sửa{% else %}Thêm{% endif %} {{ dm.tieu_de|lower }}</h1>
+{% if loi %}<div class="flash loi">{% for l in loi %}<div>{{ l }}</div>{% endfor %}</div>{% endif %}
+<form method="post" action="/danh-muc/{{ dm.slug }}/luu" enctype="multipart/form-data" class="grid2">
+  {% if obj %}<input type="hidden" name="id" value="{{ obj.id }}">{% endif %}
+  <input type="hidden" name="quay_ve" value="{{ quay_ve }}">
+  {% for t in dm.truong %}
+    {% set v = gia_tri.get(t.ten) %}
+    {% if t.kieu == 'bool' %}
+      <label class="check"><input type="checkbox" name="{{ t.ten }}" {% if v %}checked{% endif %}> {{ t.nhan }}</label>
+    {% else %}
+    <label>{{ t.nhan }}{% if t.bat_buoc %} <span class="req">*</span>{% endif %}
+      {% if t.kieu == 'select' %}
+        <select name="{{ t.ten }}">
+          <option value=""></option>
+          {% for o in t.lua_chon %}<option {% if v == o %}selected{% endif %}>{{ o }}</option>{% endfor %}
+        </select>
+      {% elif t.kieu == 'ro_mooc' %}
+        <select name="{{ t.ten }}">
+          <option value="">(không có)</option>
+          {% for rm in ds_ro_mooc %}<option value="{{ rm.id }}" {% if v == rm.id %}selected{% endif %}>{{ rm.bien_kiem_soat }}</option>{% endfor %}
+        </select>
+      {% elif t.kieu == 'date' %}
+        <input name="{{ t.ten }}" value="{{ v|ngay if v and v.year is defined else (v or '') }}" placeholder="dd/mm/yyyy">
+      {% else %}
+        <input name="{{ t.ten }}" value="{{ v if v is not none else '' }}">
+      {% endif %}
+      {% if t.goi_y %}<small class="muted">{{ t.goi_y }}</small>{% endif %}
+    </label>
+    {% endif %}
+  {% endfor %}
+  {% if dm.co_tep %}
+    <label>Tệp đính kèm (ảnh/PDF)
+      <input type="file" name="tep" accept=".jpg,.jpeg,.png,.pdf">
+      {% if obj and obj[dm.co_tep] %}<small><a href="/tep/{{ dm.slug }}/{{ obj.id }}" target="_blank">Xem tệp hiện có</a></small>{% endif %}
+    </label>
+  {% endif %}
+  <div><button>Lưu</button> <a href="/danh-muc/{{ dm.slug }}">Hủy</a></div>
+</form>
+{% endblock %}

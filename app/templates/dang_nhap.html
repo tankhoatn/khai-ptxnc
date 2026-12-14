@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login">
+  <h1>Đăng nhập</h1>
+  {% if loi %}<div class="flash loi">{{ loi }}</div>{% endif %}
+  <form method="post" action="/dang-nhap">
+    <label>Tên đăng nhập <input name="ten_dang_nhap" required autofocus></label>
+    <label>Mật khẩu <input type="password" name="mat_khau" required></label>
+    <button>Đăng nhập</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Tài khoản</h1>
+<section class="card">
+  <h2>Tài khoản khai Hải quan (PTVTXNC)</h2>
+  <p class="muted">Robot dùng tài khoản này để đăng nhập kv17.kbhaiquan.vn. Mật khẩu được mã hóa và không hiển thị lại.</p>
+  <form method="post" action="/tai-khoan/hai-quan" class="grid2">
+    <label>Họ tên người khai <input name="ho_ten" value="{{ nd.ho_ten }}"></label>
+    <label>Điện thoại người khai <input name="so_dien_thoai" value="{{ nd.so_dien_thoai or '' }}"></label>
+    <label>Tên đăng nhập PTVTXNC <input name="hq_ten_dang_nhap" value="{{ nd.hq_ten_dang_nhap or '' }}" autocomplete="off"></label>
+    <label>Mật khẩu PTVTXNC
+      <input type="password" name="hq_mat_khau" autocomplete="new-password"
+             placeholder="{% if nd.hq_mat_khau_ma_hoa %}Đã lưu. Để trống nếu không đổi{% else %}Chưa có{% endif %}">
+    </label>
+    <div><button>Lưu</button></div>
+  </form>
+</section>
+<section class="card">
+  <h2>Đổi mật khẩu website</h2>
+  <form method="post" action="/tai-khoan/doi-mat-khau" class="grid2">
+    <label>Mật khẩu cũ <input type="password" name="mat_khau_cu" required></label>
+    <label>Mật khẩu mới <input type="password" name="mat_khau_moi" required minlength="8"></label>
+    <div><button>Đổi mật khẩu</button></div>
+  </form>
+</section>
+{% endblock %}

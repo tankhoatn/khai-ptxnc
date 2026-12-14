@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Khai PTXNC{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+{% if nd %}
+<header class="top">
+  <a class="brand" href="/lo">Khai PTXNC</a>
+  <nav>
+    <a href="/lo">Lô khai</a>
+    <a href="/danh-muc/tai-xe">Tài xế</a>
+    <a href="/danh-muc/phuong-tien">Phương tiện</a>
+    <a href="/danh-muc/to-khai-hang">Tờ khai hàng</a>
+    <a href="/danh-muc/giay-phep">Giấy phép</a>
+    <a href="/danh-muc/cua-khau">Cửa khẩu</a>
+    <a href="/tai-khoan">Tài khoản</a>
+  </nav>
+  <form method="post" action="/cua-khau-lam-viec" class="ck">
+    <label>Cửa khẩu làm việc
+      <select name="cua_khau_id" onchange="this.form.submit()">
+        <option value="">-- chọn --</option>
+        {% for ck in ds_cua_khau %}
+        <option value="{{ ck.id }}" {% if nd.cua_khau_id == ck.id %}selected{% endif %}>{{ ck.ten }} ({{ ck.ma_dia_diem_xep_hang }})</option>
+        {% endfor %}
+      </select>
+    </label>
+  </form>
+  <form method="post" action="/dang-xuat"><button class="link">Đăng xuất</button></form>
+</header>
+{% endif %}
+<main>
+{% if flash %}<div class="flash {{ flash.kind }}">{{ flash.msg }}</div>{% endif %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from .config import get_settings
-from .web import danh_muc, lo, tai_khoan
+from .web import anh_giay_to, danh_muc, lo, tai_khoan
 from .web.common import CanDangNhap
 
 
@@ -32,6 +32,7 @@ def create_app() -> FastAPI:
     app.include_router(tai_khoan.router)
     app.include_router(lo.router)
     app.include_router(danh_muc.router)
+    app.include_router(anh_giay_to.router)
     return app
 
 

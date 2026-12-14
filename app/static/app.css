@@ -61,3 +61,6 @@ tr.row-da_nop_hq td:first-child { border-left: 4px solid #22c55e; }
 .login form { display: flex; flex-direction: column; gap: 12px; }
 summary { cursor: pointer; }
 @media (max-width: 700px) { main { padding: 10px; } header.top { padding: 8px 10px; } }
+.doc-anh { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.doc-anh img { max-width: 520px; width: 100%; border: 1px solid #dde3ea; border-radius: 6px; }
+label.xem-lai input, label.xem-lai select { background: #fff8db; border-color: #d69e2e; }

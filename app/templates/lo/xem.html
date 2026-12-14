@@ -62,12 +62,14 @@
     <td>
       {% if d.tai_xe %}{{ d.tai_xe.ho_ten }}<br><small>{{ d.so_giay_to_tai_xe }}</small>
       {% else %}<span class="err">{{ d.so_giay_to_tai_xe or '(trống)' }}</span>
-        {% if d.so_giay_to_tai_xe %}<br><a href="/danh-muc/tai-xe/moi?so_giay_to={{ d.so_giay_to_tai_xe }}&quay_ve=/lo/{{ lo.id }}">+ Thêm tài xế</a>{% endif %}
+        {% if d.so_giay_to_tai_xe %}<br><a href="/danh-muc/tai-xe/moi?so_giay_to={{ d.so_giay_to_tai_xe }}&quay_ve=/lo/{{ lo.id }}">+ Thêm tài xế</a>
+          · <a href="/anh-giay-to?loai=cccd_vn&quay_ve=/lo/{{ lo.id }}">từ ảnh</a>{% endif %}
       {% endif %}
     </td>
     <td>
       {% if d.xe %}{{ d.xe.bien_kiem_soat }}{% else %}<span class="err">{{ d.bien_kiem_soat or '(trống)' }}</span>
-        {% if d.bien_kiem_soat %}<br><a href="/danh-muc/phuong-tien/moi?bien_kiem_soat={{ d.bien_kiem_soat }}&quay_ve=/lo/{{ lo.id }}">+ Thêm xe</a>{% endif %}
+        {% if d.bien_kiem_soat %}<br><a href="/danh-muc/phuong-tien/moi?bien_kiem_soat={{ d.bien_kiem_soat }}&quay_ve=/lo/{{ lo.id }}">+ Thêm xe</a>
+          · <a href="/anh-giay-to?loai={{ 'dang_ky_xe_vn' if d.bien_kiem_soat[:2].isdigit() and d.bien_kiem_soat[2:3].isalpha() and d.bien_kiem_soat|length > 6 else 'dang_ky_xe_cpc' }}&quay_ve=/lo/{{ lo.id }}">từ ảnh</a>{% endif %}
       {% endif %}
       {% if d.ro_mooc %}<br><small>RM {{ d.ro_mooc.bien_kiem_soat }}</small>{% endif %}
     </td>

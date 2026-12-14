@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Thêm từ ảnh giấy tờ</h1>
+<p class="muted">Ảnh được cắt, nén và đọc chữ ngay trên máy chủ của mình, không gửi ra ngoài.
+  Hệ thống điền sẵn các ô; anh kiểm tra, sửa rồi bấm Lưu thì mới vào danh mục.</p>
+{% if not co_ocr %}<div class="flash loi">Máy chủ chưa cài Tesseract (gói vie, khm, eng); chỉ cắt và nén ảnh, các ô phải nhập tay.</div>{% endif %}
+<form method="post" action="/anh-giay-to" enctype="multipart/form-data" class="card grid2">
+  <input type="hidden" name="quay_ve" value="{{ quay_ve }}">
+  <label>Loại giấy tờ
+    <select name="loai">{% for k, (nhan, _) in ds_loai.items() %}<option value="{{ k }}" {% if k == loai %}selected{% endif %}>{{ nhan }}</option>{% endfor %}</select>
+  </label>
+  <label>Ảnh (1–3 ảnh: mặt trước, mặt sau)
+    <input type="file" name="tep" accept="image/*" capture="environment" multiple required>
+  </label>
+  <div><button>Đọc ảnh</button></div>
+</form>
+{% endblock %}

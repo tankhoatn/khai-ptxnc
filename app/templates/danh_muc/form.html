@@ -2,15 +2,29 @@
 {% block content %}
 <h1>{% if obj %}Sửa{% else %}Thêm{% endif %} {{ dm.tieu_de|lower }}</h1>
 {% if loi %}<div class="flash loi">{% for l in loi %}<div>{{ l }}</div>{% endfor %}</div>{% endif %}
+{% if not obj and dm.slug in ['tai-xe', 'phuong-tien'] and not anh %}
+<p><a href="/anh-giay-to?loai={{ 'cccd_vn' if dm.slug == 'tai-xe' else 'dang_ky_xe_vn' }}&quay_ve={{ quay_ve }}">Thêm từ ảnh giấy tờ</a></p>
+{% endif %}
+{% if anh %}
+<div class="card doc-anh">
+  <img src="/anh-giay-to/{{ anh.id }}/anh" alt="Ảnh giấy tờ đã cắt">
+  <div>
+    <b>Đã đọc ảnh. Kiểm tra từng ô với ảnh trước khi lưu.</b>
+    {% for c in canh_bao_doc %}<div class="warn">{{ c }}</div>{% endfor %}
+    {% if can_xem_lai %}<div class="warn">Ô tô vàng cần xem lại.</div>{% endif %}
+  </div>
+</div>
+{% endif %}
 <form method="post" action="/danh-muc/{{ dm.slug }}/luu" enctype="multipart/form-data" class="grid2">
   {% if obj %}<input type="hidden" name="id" value="{{ obj.id }}">{% endif %}
   <input type="hidden" name="quay_ve" value="{{ quay_ve }}">
+  {% if anh %}<input type="hidden" name="anh_id" value="{{ anh.id }}">{% endif %}
   {% for t in dm.truong %}
     {% set v = gia_tri.get(t.ten) %}
     {% if t.kieu == 'bool' %}
       <label class="check"><input type="checkbox" name="{{ t.ten }}" {% if v %}checked{% endif %}> {{ t.nhan }}</label>
     {% else %}
-    <label>{{ t.nhan }}{% if t.bat_buoc %} <span class="req">*</span>{% endif %}
+    <label class="{{ 'xem-lai' if can_xem_lai and t.ten in can_xem_lai else '' }}"><span>{{ t.nhan }}{% if t.bat_buoc %} <span class="req">*</span>{% endif %}</span>
       {% if t.kieu == 'select' %}
         <select name="{{ t.ten }}">
           <option value=""></option>
@@ -24,13 +38,13 @@
       {% elif t.kieu == 'date' %}
         <input name="{{ t.ten }}" value="{{ v|ngay if v and v.year is defined else (v or '') }}" placeholder="dd/mm/yyyy">
       {% else %}
-        <input name="{{ t.ten }}" value="{{ v if v is not none else '' }}">
+        <input name="{{ t.ten }}" value="{{ (v|int if v is float and v == v|int else v) if v is not none else '' }}">
       {% endif %}
       {% if t.goi_y %}<small class="muted">{{ t.goi_y }}</small>{% endif %}
     </label>
     {% endif %}
   {% endfor %}
-  {% if dm.co_tep %}
+  {% if dm.co_tep and not anh %}
     <label>Tệp đính kèm (ảnh/PDF)
       <input type="file" name="tep" accept=".jpg,.jpeg,.png,.pdf">
       {% if obj and obj[dm.co_tep] %}<small><a href="/tep/{{ dm.slug }}/{{ obj.id }}" target="_blank">Xem tệp hiện có</a></small>{% endif %}

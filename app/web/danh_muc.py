@@ -13,6 +13,7 @@ from .. import normalize as nz
 from ..config import get_settings
 from ..db import get_db
 from ..models import (
+    AnhGiayTo,
     LOAI_GIAY_TO,
     LOAI_PHUONG_TIEN,
     LOAI_RO_MOOC,
@@ -266,16 +267,23 @@ async def luu(slug: str, request: Request, db: Session = Depends(get_db),
         if dm.co_tep and tep is not None and getattr(tep, "filename", ""):
             rel, _, _ = await luu_tep(tep, slug)
             setattr(obj, dm.co_tep, rel)
+        anh = db.get(AnhGiayTo, int(form["anh_id"])) if form.get("anh_id") else None
+        if anh is not None and anh.doi_tuong == slug and dm.co_tep:
+            setattr(obj, dm.co_tep, anh.anh_da_cat)  # ảnh đã cắt dùng đính kèm bước 6
         try:
             db.flush()
             _ghi_nhat_ky(db, nd, dm.model.__tablename__, obj.id, "sua" if id_ else "them", data)
+            if anh is not None:
+                anh.doi_tuong_id = obj.id
+                anh.nguoi_xac_nhan = nd.id
             db.commit()
         except IntegrityError:
             db.rollback()
             loi.append("Bản ghi đã tồn tại (trùng số giấy tờ, biển số hoặc số tờ khai)")
     if loi:
+        anh = db.get(AnhGiayTo, int(form["anh_id"])) if form.get("anh_id") else None
         return render(request, "danh_muc/form.html", nd, db, dm=dm, obj=obj if id_ else None,
-                      gia_tri=data, loi=loi, ds_ro_mooc=_ds_ro_mooc(db), quay_ve=form.get("quay_ve", ""))
+                      gia_tri=data, loi=loi, ds_ro_mooc=_ds_ro_mooc(db), quay_ve=form.get("quay_ve", ""), anh=anh)
     flash(request, f"Đã lưu {dm.tieu_de.lower()}")
     quay_ve = form.get("quay_ve") or ""
     if quay_ve.startswith("/") and not quay_ve.startswith("//"):

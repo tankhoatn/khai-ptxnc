@@ -65,3 +65,26 @@ def test_mat_khau_hq_ma_hoa(danh_muc):
     assert nd.hq_mat_khau_ma_hoa and "bimat" not in nd.hq_mat_khau_ma_hoa
     assert giai_ma(nd.hq_mat_khau_ma_hoa) == "bimat!"
     assert "bimat" not in c.get("/tai-khoan").text
+
+
+def test_them_tai_xe_tu_anh(danh_muc):
+    import cv2
+    import numpy as np
+
+    c = _client()
+    img = np.full((500, 800, 3), 255, np.uint8)
+    cv2.putText(img, "001099000777", (40, 200), cv2.FONT_HERSHEY_SIMPLEX, 1.5, (0, 0, 0), 3)
+    ok, buf = cv2.imencode(".jpg", img)
+    r = c.post("/anh-giay-to", data={"loai": "cccd_vn"}, files={"tep": ("cccd.jpg", buf.tobytes(), "image/jpeg")})
+    assert r.status_code == 200 and 'name="anh_id"' in r.text
+    import re
+    anh_id = re.search(r'name="anh_id" value="(\d+)"', r.text).group(1)
+    r = c.post("/danh-muc/tai-xe/luu", data={
+        "anh_id": anh_id, "ho_ten": "LE VAN C", "quoc_tich": "Việt Nam", "loai_giay_to": "CCCD",
+        "so_giay_to": "001099000777", "ngay_cap": "01/02/2023", "dia_chi_thuong_tru": "Tay Ninh", "hoat_dong": "on"})
+    assert r.status_code == 200
+    from app.models import AnhGiayTo, TaiXe
+    danh_muc.expire_all()
+    tx = danh_muc.query(TaiXe).filter_by(so_giay_to="001099000777").one()
+    anh = danh_muc.get(AnhGiayTo, int(anh_id))
+    assert tx.anh_giay_to == anh.anh_da_cat and anh.doi_tuong_id == tx.id

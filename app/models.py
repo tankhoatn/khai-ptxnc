@@ -346,6 +346,21 @@ class NhatKyNop(Base):
     anh_man_hinh: Mapped[str | None] = mapped_column(String(500))
 
 
+class AnhGiayTo(Base):
+    """Ảnh giấy tờ đã đọc chữ (mục 6.1). Kết quả chỉ vào danh mục sau khi người dùng xác nhận."""
+
+    __tablename__ = "anh_giay_to"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    doi_tuong: Mapped[str] = mapped_column(String(20))  # tai-xe | phuong-tien
+    doi_tuong_id: Mapped[int | None] = mapped_column(Integer)
+    loai_giay_to: Mapped[str] = mapped_column(String(30))
+    anh_goc: Mapped[list] = mapped_column(JSON)
+    anh_da_cat: Mapped[str] = mapped_column(String(500))
+    ket_qua_doc: Mapped[dict | None] = mapped_column(JSON)
+    nguoi_xac_nhan: Mapped[int | None] = mapped_column(ForeignKey("nguoi_dung.id"))
+    thoi_diem: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
 class NhatKyDanhMuc(Base):
     """Nhật ký thêm/sửa danh mục (mục 9)."""
 

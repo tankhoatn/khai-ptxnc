@@ -16,7 +16,8 @@ Hệ thống PTVTXNC của Hải quan (kv17.kbhaiquan.vn).
 | File template hàng hóa (bảng 5.4), báo cáo lô cùng cột file Thống kê của PTVTXNC | Có |
 | Tài khoản PTVTXNC (mật khẩu AES-256-GCM, khóa ngoài CSDL) | Có |
 | Robot Playwright khai 6 bước, chống trùng, thử lại, tạm dừng (mục 7); đã chạy trên trang giả lập, **chưa thử trên kv17 thật** | Có |
-| Đọc ảnh giấy tờ trên máy chủ: CCCD, CMND Campuchia (MRZ), đăng ký xe (mục 6.1) | Bản kế tiếp |
+| Đọc ảnh giấy tờ trên máy chủ (Tesseract + OpenCV): CCCD (cả QR), CMND Campuchia (MRZ), đăng ký xe VN/rơ moóc/Campuchia, cắt và nén ảnh < 300 KB (mục 6.1) | Có |
+| Địa chỉ Khmer: danh mục 25 tỉnh; cần nạp danh mục huyện/xã; dịch máy offline (NLLB) | Một phần |
 | Đọc lại trạng thái Hải quan, thông báo | Bản kế tiếp |
 
 ## Chạy thử trên máy
@@ -55,6 +56,16 @@ và tệp `secret/secret.key` (mất tệp khóa thì không giải mã được
 5. Tải chứng từ 5.4 (cho cả lô hoặc từng dòng), bấm **Kiểm tra lô**. Ô đỏ là lỗi Chặn, chữ vàng là Cảnh báo cần xác nhận.
 6. Dòng **Sẵn sàng** được chụp dữ liệu. Bấm **Khai tự động** để robot khai lần lượt; dòng lỗi xem nhật ký, sửa rồi **Chạy lại dòng** hoặc **Đánh dấu khai tay**.
 
+## Đọc ảnh giấy tờ
+
+- Trang **Thêm từ ảnh giấy tờ** (link trong form Thêm tài xế / Thêm phương tiện và trên dòng lô thiếu danh mục).
+- Ảnh được cắt sát khung, xoay thẳng, nén JPEG dưới 300 KB (ảnh này dùng đính kèm bước 6); ảnh gốc giữ lại để đối chiếu.
+- Chữ đọc bằng Tesseract cài trên máy chủ (gói `vie`, `khm`, `eng`), không gửi ra ngoài. Kết quả điền sẵn vào form,
+  ô chưa đọc được hoặc cần xem lại tô vàng; chỉ khi bấm Lưu mới vào danh mục.
+- CMND Campuchia đọc 3 dòng MRZ và kiểm tra chữ số kiểm tra; ngày cấp đọc số Khmer, không được thì lấy hết hạn trừ 10 năm.
+- Địa chỉ Khmer tra danh mục địa danh: mặc định có 25 tỉnh/thành; nạp thêm cấp huyện, xã vào
+  `data/dia_danh_campuchia.csv` (cột `khmer,latin,cap`, đường dẫn đổi bằng `DIA_DANH_CSV`).
+
 ## Robot khai kv17
 
 - Tiến trình riêng: `python -m app.robot.worker` (trong docker-compose là dịch vụ `robot`). Chạy đúng một tiến trình.
@@ -80,6 +91,7 @@ app/
   services/lo.py       tạo lô, đọc bảng dán / Excel, kiểm tra lô
   services/excel.py    file mẫu nhập, template hàng hóa 5.4, báo cáo lô
   security.py          băm mật khẩu website, mã hóa mật khẩu Hải quan
+  ocr/                 cắt ảnh, Tesseract, trích trường từng loại giấy tờ, địa chỉ Khmer
   robot/kv17.py        điều khiển trang PTVTXNC (Playwright)
   robot/form_kv17.json cấu hình vị trí ô trên form (mục 7.3)
   robot/chay.py        hàng đợi, khóa dòng, chống trùng, thử lại, tạm dừng (mục 7.2, 7.4)

@@ -1,0 +1,66 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1c2430; background: #f5f7fa; }
+a { color: #0b5cad; }
+header.top { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 10px 20px; background: #0f2a4a; color: #fff; }
+header.top a { color: #dfe9f5; text-decoration: none; }
+header.top a:hover { color: #fff; }
+header.top nav { display: flex; flex-wrap: wrap; gap: 14px; flex: 1; }
+.brand { font-weight: 700; color: #fff !important; }
+header .ck select { margin-left: 6px; }
+header .link { background: none; border: 0; color: #dfe9f5; cursor: pointer; padding: 0; }
+main { padding: 16px 20px 40px; max-width: 1400px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 6px 0 12px; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+h3 { font-size: 14px; margin: 14px 0 4px; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.card { background: #fff; border: 1px solid #dde3ea; border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+.muted { color: #6b7785; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { border: 1px solid #e1e6ec; padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background: #eef2f7; font-weight: 600; }
+table.kv th { width: 260px; font-weight: 500; }
+.num { text-align: right; }
+.nowrap { white-space: nowrap; }
+.scroll { overflow-x: auto; }
+input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid #c5ced8; border-radius: 6px; width: 100%; background: #fff; }
+textarea { font-family: ui-monospace, monospace; }
+input[type=checkbox] { width: auto; }
+input[type=file] { width: auto; border: 0; }
+label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
+label.check { flex-direction: row; align-items: center; gap: 6px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px 16px; }
+.grid2 .full { grid-column: 1 / -1; }
+.inline { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.inline label { width: auto; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.actions form { margin: 0; }
+button, .btn { font: inherit; background: #0b5cad; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; text-decoration: none; display: inline-block; }
+button:disabled { background: #a8b3bf; cursor: not-allowed; }
+button.warn { background: #b7791f; }
+button.danger { background: #c53030; }
+button.small { padding: 3px 8px; font-size: 12px; margin-top: 4px; }
+.search { display: flex; gap: 8px; margin: 8px 0 12px; max-width: 420px; }
+.flash { padding: 8px 12px; border-radius: 6px; margin: 8px 0; background: #e6f4ea; border: 1px solid #b7dfc3; }
+.flash.loi { background: #fdecec; border-color: #f3b8b8; }
+.err { color: #c53030; }
+.warn { color: #9c5b00; }
+.req { color: #c53030; }
+.kq div { font-size: 12px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tt { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; background: #e9edf2; white-space: nowrap; }
+.tt-san_sang { background: #dbeafe; color: #1e40af; }
+.tt-loi_kiem_tra, .tt-loi_du_lieu, .tt-loi_he_thong { background: #fde2e2; color: #9b1c1c; }
+.tt-cho_xac_nhan, .tt-can_kiem_tra, .tt-cho_thu_lai { background: #fef3c7; color: #92400e; }
+.tt-da_nop_hq { background: #dcfce7; color: #166534; }
+.tt-dang_khai { background: #ede9fe; color: #5b21b6; }
+tr.row-loi_kiem_tra td:first-child { border-left: 4px solid #e53e3e; }
+tr.row-cho_xac_nhan td:first-child { border-left: 4px solid #d69e2e; }
+tr.row-san_sang td:first-child { border-left: 4px solid #3b82f6; }
+tr.row-da_nop_hq td:first-child { border-left: 4px solid #22c55e; }
+.login { max-width: 360px; margin: 80px auto; background: #fff; padding: 24px; border-radius: 10px; border: 1px solid #dde3ea; }
+.login form { display: flex; flex-direction: column; gap: 12px; }
+summary { cursor: pointer; }
+@media (max-width: 700px) { main { padding: 10px; } header.top { padding: 8px 10px; } }
+.doc-anh { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.doc-anh img { max-width: 520px; width: 100%; border: 1px solid #dde3ea; border-radius: 6px; }
+label.xem-lai input, label.xem-lai select { background: #fff8db; border-color: #d69e2e; }

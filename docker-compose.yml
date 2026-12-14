@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ptxnc
+      POSTGRES_USER: ptxnc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-doi-mat-khau-nay}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+  web:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://ptxnc:${POSTGRES_PASSWORD:-doi-mat-khau-nay}@db:5432/ptxnc
+      SESSION_SECRET: ${SESSION_SECRET:?can SESSION_SECRET}
+      SECRET_KEY_FILE: /run/ptxnc/secret.key
+      STORAGE_DIR: /data/storage
+    volumes:
+      - ./secret:/run/ptxnc          # khóa AES nằm ngoài CSDL
+      - storage:/data/storage
+    ports:
+      - "127.0.0.1:8000:8000"         # đặt sau Nginx/Caddy có HTTPS
+    depends_on: [db]
+    restart: unless-stopped
+  robot:
+    build:
+      context: .
+      dockerfile: Dockerfile.robot
+    environment:
+      DATABASE_URL: postgresql+psycopg://ptxnc:${POSTGRES_PASSWORD:-doi-mat-khau-nay}@db:5432/ptxnc
+      SECRET_KEY_FILE: /run/ptxnc/secret.key
+      STORAGE_DIR: /data/storage
+    volumes:
+      - ./secret:/run/ptxnc
+      - storage:/data/storage
+    depends_on: [db, web]
+    restart: unless-stopped
+volumes:
+  pgdata:
+  storage:

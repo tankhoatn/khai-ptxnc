@@ -1,0 +1,120 @@
+{
+  "_ghi_chu": "Cấu hình ánh xạ form PTVTXNC (mục 7.3). Khi Hải quan đổi giao diện chỉ sửa file này. 'nhan' là chữ của nhãn trên form (không phân biệt hoa thường, bỏ dấu *). 'kieu': text | select | date | lookup. 'nguon': đường dẫn trong dữ liệu tờ khai (buoc_x.truong). 'bat_buoc': false thì ô không tìm thấy chỉ ghi cảnh báo. Các ô ghi 'xac_nhan_vi_tri': false là suy từ file Excel, cần đối chiếu form thật.",
+  "base_url": "https://kv17.kbhaiquan.vn",
+  "dang_nhap": {
+    "duong_dan": "/",
+    "o_ten": "input[name=username], input[name=userName], input#username, input[type=text]",
+    "o_mat_khau": "input[type=password]",
+    "nut": "button[type=submit], button:has-text('Đăng nhập')",
+    "dau_hieu_da_dang_nhap": "text=Tra cứu tờ khai",
+    "dau_hieu_xac_minh": ["iframe[src*=captcha]", "img[src*=captcha]", "text=/mã xác (minh|nhận)|OTP/i"]
+  },
+  "form_moi": {
+    "TXTN": "/ptvt-tn-tx/PTVT",
+    "TNTX": "/ptvt-tn-tx/PTVT"
+  },
+  "tra_cuu": {
+    "duong_dan": "/tra-cuu-to-khai",
+    "o_tim": "input[placeholder*='Tìm'], input[type=search]",
+    "dong_ket_qua": "table tbody tr"
+  },
+  "nut": {
+    "luu_va_tiep_tuc": "button:has-text('Lưu và tiếp tục')",
+    "luu_nhap": "button:has-text('Lưu nháp')",
+    "luu_va_nop": "button:has-text('Lưu và nộp tờ khai')",
+    "them_dong_hang": "text=5.4 Hàng hóa đã đăng ký >> xpath=following::button[1]"
+  },
+  "thong_bao_loi": ".invalid-feedback, .error-message, .text-danger, .ant-form-item-explain-error, [role=alert]",
+  "thong_bao_thanh_cong": ".toast-success, .ant-message-success, [role=status]",
+  "mau_so_to_khai": "\\d{1,6}/(TXTN|TNTX)/[A-Z0-9-]+/\\d{4}",
+  "buoc": [
+    {
+      "so": 1,
+      "ten": "Thông tin chung",
+      "truong": [
+        {"nhan": "Loại hình", "kieu": "select", "nguon": "buoc_1.loai_hinh"},
+        {"nhan": "Ngày tờ khai", "kieu": "date", "nguon": "buoc_1.ngay_to_khai"},
+        {"nhan": "Cửa khẩu", "kieu": "select", "nguon": "buoc_1.cua_khau"},
+        {"nhan": "Đăng ký đi nhiều lần", "kieu": "select", "nguon": "buoc_1.dang_ky_di_nhieu_lan", "bat_buoc": false, "xac_nhan_vi_tri": false},
+        {"nhan": "Mục đích", "kieu": "select", "nguon": "buoc_1.muc_dich_xnc", "bat_buoc": false, "xac_nhan_vi_tri": false},
+        {"nhan": "Ngày tái", "kieu": "date", "nguon": "buoc_1.ngay_tai_nhap_xuat", "bat_buoc": false, "xac_nhan_vi_tri": false},
+        {"nhan": "Thời hạn cho phép", "kieu": "text", "nguon": "buoc_1.thoi_han_cho_phep", "bat_buoc": false, "xac_nhan_vi_tri": false},
+        {"nhan": "Ghi chú", "kieu": "text", "nguon": "buoc_1.ghi_chu", "bat_buoc": false, "xac_nhan_vi_tri": false}
+      ]
+    },
+    {
+      "so": 2,
+      "ten": "Người điều khiển",
+      "tra_cuu": {"nhan": "Họ và tên", "khoa": "buoc_2.so_giay_to", "hop_thoai": "[role=dialog]", "o_tim": "input", "dong": "table tbody tr"},
+      "truong": [
+        {"nhan": "Họ và tên", "kieu": "text", "nguon": "buoc_2.ho_ten"},
+        {"nhan": "Quốc tịch", "kieu": "select", "nguon": "buoc_2.quoc_tich"},
+        {"nhan": "Số hộ chiếu", "kieu": "text", "nguon": "buoc_2.so_giay_to"},
+        {"nhan": "Ngày cấp hộ chiếu", "kieu": "date", "nguon": "buoc_2.ngay_cap"},
+        {"nhan": "Nơi cấp hộ chiếu", "kieu": "text", "nguon": "buoc_2.noi_cap"},
+        {"nhan": "Địa chỉ thường trú", "kieu": "text", "nguon": "buoc_2.dia_chi_thuong_tru", "bat_buoc": false, "xac_nhan_vi_tri": false}
+      ]
+    },
+    {
+      "so": 3,
+      "ten": "Phương tiện",
+      "tra_cuu": {"nhan": "Biển kiểm soát", "khoa": "buoc_3.bien_kiem_soat", "hop_thoai": "[role=dialog]", "o_tim": "input", "dong": "table tbody tr"},
+      "truong": [
+        {"nhan": "Nước đăng ký", "kieu": "select", "nguon": "buoc_3.nuoc_dang_ky"},
+        {"nhan": "Biển kiểm soát", "kieu": "text", "nguon": "buoc_3.bien_kiem_soat"},
+        {"nhan": "Số khung", "kieu": "text", "nguon": "buoc_3.so_khung"},
+        {"nhan": "Số máy", "kieu": "text", "nguon": "buoc_3.so_may"},
+        {"nhan": "Loại phương tiện", "kieu": "select", "nguon": "buoc_3.loai_phuong_tien", "bat_buoc": false, "xac_nhan_vi_tri": false},
+        {"nhan": "Nhãn hiệu", "kieu": "text", "nguon": "buoc_3.nhan_hieu", "bat_buoc": false, "xac_nhan_vi_tri": false},
+        {"nhan": "Màu", "kieu": "select", "nguon": "buoc_3.mau_son", "bat_buoc": false, "xac_nhan_vi_tri": false},
+        {"nhan": "Số chỗ ngồi", "kieu": "text", "nguon": "buoc_3.so_cho_ngoi", "bat_buoc": false, "xac_nhan_vi_tri": false},
+        {"nhan": "Họ và tên chủ sở hữu", "kieu": "text", "nguon": "buoc_3.chu_so_huu_ten", "bat_buoc": false, "xac_nhan_vi_tri": false},
+        {"nhan": "Quốc tịch chủ sở hữu", "kieu": "select", "nguon": "buoc_3.chu_so_huu_quoc_tich", "bat_buoc": false, "xac_nhan_vi_tri": false},
+        {"nhan": "Địa chỉ chủ sở hữu", "kieu": "text", "nguon": "buoc_3.chu_so_huu_dia_chi", "bat_buoc": false, "xac_nhan_vi_tri": false},
+        {"nhan": "Biển kiểm soát sơ mi rơ moóc", "kieu": "text", "nguon": "buoc_3.bien_ro_mooc", "bat_buoc": false, "xac_nhan_vi_tri": false},
+        {"nhan": "Số khung sơ mi rơ moóc", "kieu": "text", "nguon": "buoc_3.so_khung_ro_mooc", "bat_buoc": false, "xac_nhan_vi_tri": false},
+        {"nhan": "Loại container", "kieu": "select", "nguon": "buoc_3.loai_container", "bat_buoc": false, "xac_nhan_vi_tri": false},
+        {"nhan": "Số hiệu container 1", "kieu": "text", "nguon": "buoc_3.container_1", "bat_buoc": false, "xac_nhan_vi_tri": false},
+        {"nhan": "Số hiệu container 2", "kieu": "text", "nguon": "buoc_3.container_2", "bat_buoc": false, "xac_nhan_vi_tri": false}
+      ]
+    },
+    {
+      "so": 4,
+      "ten": "Giấy phép",
+      "truong": [
+        {"nhan": "Số giấy phép", "kieu": "text", "nguon": "buoc_4.so_giay_phep"},
+        {"nhan": "Ngày cấp giấy phép", "kieu": "date", "nguon": "buoc_4.ngay_cap"},
+        {"nhan": "Cơ quan cấp", "kieu": "select", "nguon": "buoc_4.co_quan_cap"},
+        {"nhan": "Phạm vi hoạt động", "kieu": "select", "nguon": "buoc_4.pham_vi_hoat_dong"},
+        {"nhan": "Thời hạn của giấy phép", "kieu": "date", "nguon": "buoc_4.thoi_han"}
+      ]
+    },
+    {
+      "so": 5,
+      "ten": "Hàng hóa / Lữ hành",
+      "truong": [
+        {"nhan": "5.1 Ngày hàng đến", "kieu": "date", "nguon": "buoc_5.ngay_hang_den_du_kien"},
+        {"nhan": "5.2 Mã địa điểm xếp hàng", "kieu": "select", "nguon": "buoc_5.ma_dia_diem_xep_hang"},
+        {"nhan": "5.3 Tên địa điểm xếp hàng", "kieu": "text", "nguon": "buoc_5.ten_dia_diem_xep_hang"},
+        {"nhan": "5.5 Tổng trọng lượng", "kieu": "text", "nguon": "buoc_5.tong_trong_luong_kg"}
+      ],
+      "bang_hang_hoa": {
+        "nut_nhap_excel": null,
+        "_nut_nhap_excel": "Đặt bộ chọn ô tải file Excel của bảng 5.4 vào nut_nhap_excel nếu form thật có; null thì robot bấm + từng dòng",
+        "nut_them": "text=5.4 Hàng hóa đã đăng ký >> xpath=following::button[1]",
+        "dong_cuoi": "text=5.4 Hàng hóa đã đăng ký >> xpath=following::table[1]//tbody/tr[last()]",
+        "cot": ["so_to_khai", "ngay_to_khai", "trong_luong_tren_xe_kg"]
+      }
+    },
+    {
+      "so": 6,
+      "ten": "Thanh toán & hồ sơ",
+      "dinh_kem": {
+        "5.1": "text=5.1 Thông tin người điều khiển",
+        "5.2": "text=5.2 Thông tin nhận dạng phương tiện",
+        "5.3": "text=5.3 Thông tin giấy phép",
+        "5.4": "text=5.4 Chứng từ đính kèm"
+      }
+    }
+  ]
+}

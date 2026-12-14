@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/lo/{{ lo.id }}">← Lô {{ lo.ma_lo }}</a></p>
+<div class="head">
+  <h1>Dòng {{ d.stt }} · {{ d.bien_kiem_soat }}</h1>
+  <span class="tt tt-{{ d.trang_thai }}">{{ d.nhan_trang_thai }}</span>
+</div>
+{% set kq = d.ket_qua_kiem_tra or [] %}
+{% if kq %}
+<section class="card">
+  {% for l in kq %}<div class="{{ 'err' if l.muc == 'chan' else 'warn' }}">{{ l.ma }} {{ 'Chặn' if l.muc == 'chan' else 'Cảnh báo' }}: {{ l.thong_bao }}</div>{% endfor %}
+  {% if d.trang_thai == TT_DONG.CHO_XAC_NHAN %}
+  <form method="post" action="/lo/{{ lo.id }}/dong/{{ d.id }}/xac-nhan"><button class="warn">Xác nhận cảnh báo, cho khai</button></form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% set khoa = d.trang_thai in TT_DONG.DA_KHOA %}
+<section class="card">
+  <h2>Dữ liệu nhập</h2>
+  <form method="post" action="/lo/{{ lo.id }}/dong/{{ d.id }}/sua" class="grid2">
+    <label>Số CCCD/Hộ chiếu tài xế <input name="so_giay_to_tai_xe" value="{{ d.so_giay_to_tai_xe }}" {% if khoa %}disabled{% endif %}></label>
+    <label>Biển số xe <input name="bien_kiem_soat" value="{{ d.bien_kiem_soat }}" {% if khoa %}disabled{% endif %}></label>
+    <label>Biển rơ moóc <input name="bien_ro_mooc" value="{{ d.bien_ro_mooc or '' }}" placeholder="Để trống: rơ moóc mặc định" {% if khoa %}disabled{% endif %}></label>
+    <label>Tên hàng <input name="ten_hang" value="{{ d.ten_hang or '' }}" {% if khoa %}disabled{% endif %}></label>
+    <label>Số container 1 <input name="container_1" value="{{ d.container_1 or '' }}" {% if khoa %}disabled{% endif %}></label>
+    <label>Số container 2 <input name="container_2" value="{{ d.container_2 or '' }}" {% if khoa %}disabled{% endif %}></label>
+    <label>Loại container <input name="loai_container" value="{{ d.loai_container or '' }}" {% if khoa %}disabled{% endif %}></label>
+    <label>Ghi chú <input name="ghi_chu" value="{{ d.ghi_chu or '' }}" {% if khoa %}disabled{% endif %}></label>
+    <div class="full">
+      <b>Tờ khai hàng (bảng 5.4)</b>
+      <table>
+        <tr><th>STT</th><th>Số tờ khai</th><th>Trọng lượng trên xe (kg)</th><th>Ngày tờ khai</th><th>Trọng lượng tờ khai (kg)</th></tr>
+        {% for i in range(1, ([d.hang|length + 2, 20]|min) + 1) %}
+        {% set h = d.hang[i-1] if i <= d.hang|length else none %}
+        <tr>
+          <td>{{ i }}</td>
+          <td><input name="hang_so_{{ i }}" value="{{ h.so_to_khai if h else '' }}" {% if khoa %}disabled{% endif %}></td>
+          <td><input name="hang_tl_{{ i }}" value="{{ h.trong_luong_tren_xe_kg|so if h else '' }}" {% if khoa %}disabled{% endif %}></td>
+          <td>{{ h.to_khai_hang.ngay_to_khai|ngay if h and h.to_khai_hang else '' }}</td>
+          <td>{{ h.to_khai_hang.trong_luong_kg|so if h and h.to_khai_hang else '' }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      <small class="muted">Tờ khai hàng chưa có ngày/trọng lượng thì thêm ở <a href="/danh-muc/to-khai-hang/moi?quay_ve=/lo/{{ lo.id }}/dong/{{ d.id }}">danh mục tờ khai hàng</a>.</small>
+    </div>
+    {% if not khoa %}<div><button>Lưu và kiểm tra lại</button></div>{% endif %}
+  </form>
+</section>
+
+<section class="card">
+  <h2>Chứng từ 5.4 của dòng</h2>
+  <ul>{% for c in d.chung_tu %}<li>{{ c.ten_tep }} ({{ (c.kich_thuoc / 1024)|round|int }} KB)</li>{% else %}<li class="muted">Chưa có{% if lo.chung_tu_chung %}, dùng chứng từ chung của lô{% endif %}</li>{% endfor %}</ul>
+  <form method="post" action="/lo/{{ lo.id }}/dong/{{ d.id }}/chung-tu" enctype="multipart/form-data" class="inline">
+    <input type="file" name="tep" accept=".jpg,.jpeg,.png,.pdf" required><button>Tải lên</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Dữ liệu sẽ điền vào form Hải quan {% if d.snapshot %}<small class="muted">(đã chốt lúc Sẵn sàng)</small>{% endif %}</h2>
+  <p><a href="/lo/{{ lo.id }}/dong/{{ d.id }}/template-hang-hoa.xlsx">Tải file template hàng hóa (bảng 5.4)</a></p>
+  {% for buoc, ten in [('buoc_1','1. Thông tin chung'),('buoc_2','2. Người điều khiển'),('buoc_3','3. Phương tiện'),('buoc_4','4. Giấy phép'),('buoc_5','5. Hàng hóa'),('buoc_6','6. Hồ sơ đính kèm')] %}
+  <h3>{{ ten }}</h3>
+  <table class="kv">
+    {% for k, v in du_lieu[buoc].items() %}
+      {% if k == 'hang_hoa' %}
+        <tr><th>{{ k }}</th><td>{% for h in v %}<div>{{ h.stt }}. {{ h.so_to_khai }} · {{ h.ngay_to_khai }} · TK {{ h.trong_luong_to_khai_kg|so }} kg · trên xe {{ h.trong_luong_tren_xe_kg|so }} kg</div>{% endfor %}</td></tr>
+      {% else %}
+        <tr><th>{{ k }}</th><td>{% if v is iterable and v is not string %}{{ v|length }} tệp{% else %}{{ v if v is not none else '' }}{% endif %}</td></tr>
+      {% endif %}
+    {% endfor %}
+  </table>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h2>Nhật ký nộp</h2>
+  {% if d.loi_cuoi %}<p class="err">Lỗi cuối: {{ d.loi_cuoi }}</p>{% endif %}
+  <table>
+    <tr><th>Lần</th><th>Thời điểm</th><th>Bước</th><th>Kết quả</th><th>Thông báo</th><th>Ảnh</th></tr>
+    {% for n in nhat_ky %}
+    <tr><td>{{ n.lan_thu }}</td><td>{{ n.thoi_diem.strftime('%d/%m/%Y %H:%M:%S') if n.thoi_diem else '' }}</td><td>{{ n.buoc }}</td>
+        <td>{{ n.ket_qua }}</td><td>{{ n.thong_bao_loi or '' }}</td>
+        <td>{% if n.anh_man_hinh %}<a href="/lo/{{ lo.id }}/anh/{{ n.id }}" target="_blank">Xem</a>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">Chưa khai lần nào</td></tr>{% endfor %}
+  </table>
+</section>
+
+<div class="actions">
+  {% if d.trang_thai in [TT_DONG.LOI_DU_LIEU, TT_DONG.LOI_HE_THONG, TT_DONG.CAN_KIEM_TRA, TT_DONG.CHO_THU_LAI] %}
+  <form method="post" action="/lo/{{ lo.id }}/dong/{{ d.id }}/chay-lai"><button>Chạy lại dòng</button></form>
+  {% endif %}
+  {% if not khoa %}
+  <form method="post" action="/lo/{{ lo.id }}/dong/{{ d.id }}/khai-tay"><button>Đánh dấu khai tay</button></form>
+  <form method="post" action="/lo/{{ lo.id }}/dong/{{ d.id }}/xoa" onsubmit="return confirm('Xóa dòng này?')"><button class="danger">Xóa dòng</button></form>
+  {% endif %}
+</div>
+{% endblock %}

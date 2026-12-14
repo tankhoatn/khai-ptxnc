@@ -1,0 +1,93 @@
+<!doctype html><meta charset="utf-8">
+<style>.buoc{display:none}.buoc.hien{display:block}</style>
+<body><script src="/common.js"></script>
+<div id="app">
+<button id="tiep">Lưu và tiếp tục</button>
+<section class="buoc hien" data-b="1"><h2>1 Thông tin chung</h2>
+  <div>* LOẠI HÌNH</div><select req><option></option><option>Tạm xuất - Tái nhập</option><option>Tạm nhập - Tái xuất</option></select>
+  <div>* NGÀY TỜ KHAI</div><input req>
+  <div>* CỬA KHẨU</div><select req><option></option><option>Hải quan cửa khẩu Phước Tân (CK Phước Tân, CK Vàm Trảng Trâu)</option></select>
+  <div>Đăng ký đi nhiều lần</div><select><option>Không</option><option>Có</option></select>
+  <div>Mục đích XNC</div><select><option></option><option>Vận chuyển hàng</option></select>
+  <div>Ngày tái nhập/xuất</div><input>
+  <div>Thời hạn cho phép (ngày)</div><input>
+  <div>Ghi chú</div><input>
+</section>
+<section class="buoc" data-b="2"><h2>2 Thông tin người điều khiển</h2>
+  <div>* HỌ VÀ TÊN</div><input req>
+  <div>* QUỐC TỊCH</div><select req><option></option><option>Việt Nam</option><option>Vương quốc Campuchia</option></select>
+  <div>* SỐ HỘ CHIẾU/GIẤY THÔNG HÀNH</div><input req>
+  <div>* NGÀY CẤP HỘ CHIẾU/ GIẤY THÔNG HÀNH/ CĂN CƯỚC CÔNG DÂN</div><input req>
+  <div>* NƠI CẤP HỘ CHIẾU/ GIẤY THÔNG HÀNH</div><input req>
+  <div>Địa chỉ thường trú</div><input>
+</section>
+<section class="buoc" data-b="3"><h2>3 Thông tin nhận dạng phương tiện</h2>
+  <div>* NƯỚC ĐĂNG KÝ</div><select req><option></option><option>Việt Nam</option><option>Vương quốc Campuchia</option></select>
+  <div>* Biển kiểm soát</div><input req>
+  <div>* SỐ KHUNG</div><input req>
+  <div>* SỐ MÁY</div><input req>
+  <div>Loại phương tiện vận tải</div><select><option></option><option>Xe tải</option><option>Xe đầu kéo</option></select>
+  <div>Nhãn hiệu</div><input>
+  <div>Màu</div><select><option></option><option>Trắng</option><option>Bạc</option></select>
+  <div>Số chỗ ngồi</div><input>
+  <div>Họ và tên chủ sở hữu</div><input>
+  <div>Quốc tịch chủ sở hữu</div><select><option></option><option>Việt Nam</option><option>Vương quốc Campuchia</option></select>
+  <div>Địa chỉ chủ sở hữu</div><input>
+  <div>Biển kiểm soát sơ mi rơ moóc</div><input>
+  <div>Số khung sơ mi rơ moóc</div><input>
+</section>
+<section class="buoc" data-b="4"><h2>4 Giấy phép</h2>
+  <div>SỐ GIẤY PHÉP</div><input>
+  <div>* NGÀY CẤP GIẤY PHÉP</div><input req>
+  <div>* CƠ QUAN CẤP</div><select req><option></option><option>UBND tỉnh Tây Ninh</option></select>
+  <div>* PHẠM VI HOẠT ĐỘNG</div><select req><option></option><option>Việt Nam - Campuchia (Phước Tân - Bosmon)</option><option>Việt Nam - Campuchia (Vàm Trảng Trâu - Don)</option></select>
+  <div>* THỜI HẠN CỦA GIẤY PHÉP</div><input req>
+</section>
+<section class="buoc" data-b="5"><h2>5 Hàng hóa</h2>
+  <div>* 5.1 NGÀY HÀNG ĐẾN CỬA KHẨU DỰ KIẾN:</div><input req>
+  <div>* 5.2 MÃ ĐỊA ĐIỂM XẾP HÀNG:</div><select req><option></option><option>45BDG01</option><option>45BDG02</option></select>
+  <div>* 5.3 TÊN ĐỊA ĐIỂM XẾP HÀNG:</div><input req>
+  <div>5.4 Hàng hóa đã đăng ký tờ khai hải quan:</div><button id="them">+</button>
+  <table><tbody id="hang"></tbody></table>
+  <div>* 5.5 TỔNG TRỌNG LƯỢNG TOÀN BỘ HÀNG HÓA TRÊN PHƯƠNG TIỆN VẬN TẢI (KG):</div><input req>
+</section>
+<section class="buoc" data-b="6"><h2>6 Thanh toán và hồ sơ đính kèm</h2>
+  <button id="nhap">Lưu nháp</button><button id="nop">Lưu và nộp tờ khai</button>
+  <div>5.1 Thông tin người điều khiển</div><input type="file" multiple>
+  <div>5.2 Thông tin nhận dạng phương tiện</div><input type="file" multiple>
+  <div>5.3 Thông tin giấy phép cho phương tiện vận tải</div><input type="file" multiple>
+  <div>5.4 Chứng từ đính kèm (khác)</div><input type="file" multiple id="ct54">
+  <div id="loi6" class="text-danger"></div>
+</section>
+<div id="kq"></div>
+</div>
+<script>
+if (!daDangNhap()) veDangNhap();
+let b = 1;
+const sec = n => document.querySelector(`.buoc[data-b="${n}"]`);
+document.getElementById('them').onclick = () => {
+  const tr = document.createElement('tr'); tr.innerHTML = '<td><input></td><td><input></td><td><input></td>';
+  document.getElementById('hang').appendChild(tr); };
+document.getElementById('tiep').onclick = () => {
+  sec(b).querySelectorAll('.text-danger').forEach(e => e.remove());
+  let ok = true;
+  sec(b).querySelectorAll('[req]').forEach(e => { if (!e.value) { ok = false;
+    const d = document.createElement('div'); d.className = 'text-danger'; d.textContent = 'Bắt buộc nhập'; e.after(d); } });
+  if (b === 2 && localStorage.getItem('loi_buoc2')) { ok = false; const d = document.createElement('div'); d.className='text-danger'; d.textContent='Số giấy tờ không hợp lệ'; sec(2).appendChild(d); }
+  if (!ok) return;
+  sec(b).classList.remove('hien'); b++; sec(b).classList.add('hien');
+  if (b === 6) document.getElementById('tiep').style.display = 'none';
+};
+function luu(nop) {
+  if (!document.getElementById('ct54').files.length) { document.getElementById('loi6').textContent = 'Phải có ít nhất 1 chứng từ đính kèm'; return; }
+  const v = s => sec(s);
+  const lh = v(1).querySelector('select').value.startsWith('Tạm xuất') ? 'TXTN' : 'TNTX';
+  const ds = dsToKhai(); const so = `${2000 + ds.length}/${lh}/HQCK-45BD/2026`;
+  const hang = [...document.querySelectorAll('#hang tr')].map(tr => tr.querySelector('input').value).join(',');
+  ds.push({so, ngay: v(1).querySelectorAll('input')[0].value, bien: v(3).querySelectorAll('input')[0].value, lh, hang, nop});
+  localStorage.setItem('tk', JSON.stringify(ds));
+  document.getElementById('app').innerHTML = `<div role="status">${nop ? 'Nộp' : 'Lưu nháp'} thành công. Số tờ khai ${so}. Trạng thái: Chưa tiếp nhận</div>`;
+}
+document.getElementById('nop').onclick = () => luu(true);
+document.getElementById('nhap').onclick = () => luu(false);
+</script></body>

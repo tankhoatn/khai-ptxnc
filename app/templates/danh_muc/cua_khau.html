@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Cửa khẩu</h1>
+<p class="muted">Phạm vi hoạt động, mã và tên địa điểm xếp hàng tự lấy theo cửa khẩu làm việc của lô.</p>
+<table>
+  <tr><th>Cửa khẩu</th><th>Đơn vị Hải quan</th><th>Phạm vi hoạt động</th><th>Mã địa điểm</th><th>Tên địa điểm</th></tr>
+  {% for ck in ds %}
+  <tr><td>{{ ck.ten }}</td><td>{{ ck.don_vi_hai_quan }}</td><td>{{ ck.pham_vi_hoat_dong }}</td>
+      <td>{{ ck.ma_dia_diem_xep_hang }}</td><td>{{ ck.ten_dia_diem_xep_hang }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

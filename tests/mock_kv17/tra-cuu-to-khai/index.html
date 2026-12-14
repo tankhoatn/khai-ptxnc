@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><body><script src="/common.js"></script>
+<script>
+if (!daDangNhap()) veDangNhap(); else {
+  document.body.innerHTML = '<nav>Tra cứu tờ khai</nav><input type="search" id="q"><table><tbody id="b"></tbody></table>';
+  const ve = () => { const q = document.getElementById('q').value;
+    document.getElementById('b').innerHTML = dsToKhai().filter(t => !q || t.bien.includes(q))
+      .map(t => `<tr><td>${t.so}</td><td>${t.ngay}</td><td>${t.bien}</td><td>${t.lh}</td><td>${t.hang}</td><td>Chưa tiếp nhận</td></tr>`).join(''); };
+  document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'Enter') ve(); });
+}
+</script></body>

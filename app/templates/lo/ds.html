@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head"><h1>Lô khai</h1></div>
+<section class="card">
+  <form method="post" action="/lo" class="inline">
+    <label>Ngày khai <input name="ngay_khai" value="{{ hom_nay|ngay }}" placeholder="dd/mm/yyyy"></label>
+    <label class="check"><input type="checkbox" name="luu_nhap"> Chạy thử (chỉ lưu nháp trên Hải quan)</label>
+    <button>+ Tạo lô cho cửa khẩu đang chọn</button>
+  </form>
+  {% if not nd.cua_khau_id %}<p class="flash loi">Chọn cửa khẩu làm việc ở đầu trang trước.</p>{% endif %}
+</section>
+<table>
+  <tr><th>Mã lô</th><th>Ngày khai</th><th>Cửa khẩu</th><th>Số lượt</th><th>Chế độ</th><th>Trạng thái</th></tr>
+  {% for lo in rows %}
+  <tr>
+    <td><a href="/lo/{{ lo.id }}">{{ lo.ma_lo }}</a></td>
+    <td>{{ lo.ngay_khai|ngay }}</td>
+    <td>{{ lo.cua_khau.ten }}</td>
+    <td>{{ lo.dong|length }}</td>
+    <td>{% if lo.che_do_nop == 'luu_nhap' %}Lưu nháp{% else %}Lưu và nộp{% endif %}</td>
+    <td>{{ TT_LO.NHAN[lo.trang_thai] }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="muted">Chưa có lô nào</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

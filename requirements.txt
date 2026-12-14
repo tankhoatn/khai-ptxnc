@@ -8,3 +8,4 @@ itsdangerous>=2.2
 openpyxl>=3.1
 cryptography>=42
 psycopg[binary]>=3.2
+playwright>=1.45

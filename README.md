@@ -15,7 +15,7 @@ Hệ thống PTVTXNC của Hải quan (kv17.kbhaiquan.vn).
 | Lô hằng ngày: dán từ Excel / tải file, tra danh mục, kiểm tra, xác nhận cảnh báo, chụp dữ liệu | Có |
 | File template hàng hóa (bảng 5.4), báo cáo lô cùng cột file Thống kê của PTVTXNC | Có |
 | Tài khoản PTVTXNC (mật khẩu AES-256-GCM, khóa ngoài CSDL) | Có |
-| Robot Playwright khai 6 bước, chống trùng, xử lý lỗi (mục 7) | Bản kế tiếp |
+| Robot Playwright khai 6 bước, chống trùng, thử lại, tạm dừng (mục 7); đã chạy trên trang giả lập, **chưa thử trên kv17 thật** | Có |
 | Đọc ảnh giấy tờ trên máy chủ: CCCD, CMND Campuchia (MRZ), đăng ký xe (mục 6.1) | Bản kế tiếp |
 | Đọc lại trạng thái Hải quan, thông báo | Bản kế tiếp |
 
@@ -53,7 +53,22 @@ và tệp `secret/secret.key` (mất tệp khóa thì không giải mã được
    Xe chở nhiều tờ khai: dòng sau để trống CCCD và biển số. Ngày và trọng lượng tờ khai hàng chỉ cần nhập lần đầu.
 4. Tài xế hoặc xe chưa có trong danh mục: bấm **+ Thêm tài xế / + Thêm xe** trên dòng.
 5. Tải chứng từ 5.4 (cho cả lô hoặc từng dòng), bấm **Kiểm tra lô**. Ô đỏ là lỗi Chặn, chữ vàng là Cảnh báo cần xác nhận.
-6. Dòng **Sẵn sàng** được chụp dữ liệu; robot (bản kế tiếp) khai lần lượt các dòng này.
+6. Dòng **Sẵn sàng** được chụp dữ liệu. Bấm **Khai tự động** để robot khai lần lượt; dòng lỗi xem nhật ký, sửa rồi **Chạy lại dòng** hoặc **Đánh dấu khai tay**.
+
+## Robot khai kv17
+
+- Tiến trình riêng: `python -m app.robot.worker` (trong docker-compose là dịch vụ `robot`). Chạy đúng một tiến trình.
+- Trên trang lô bấm **Khai tự động**: các dòng Sẵn sàng vào hàng đợi, robot đăng nhập bằng tài khoản PTVTXNC
+  của người dùng, khai lần lượt từng xe, nghỉ 3–5 giây giữa hai xe. **Tạm dừng robot** thì robot xong xe đang khai rồi dừng.
+- Mỗi xe: kiểm tra phiên → tra cứu chống trùng → mở form → điền 6 bước (đọc lại từng ô so với dữ liệu) →
+  đính kèm 5.1–5.4 → **Lưu và nộp tờ khai** (lô chạy thử: Lưu nháp) → đọc số tờ khai, chụp màn hình, ghi nhật ký.
+- Lỗi: theo bảng mục 7.4 (lỗi dữ liệu không thử lại; mạng chậm thử lại sau 30 giây, 2 phút, 5 phút;
+  form đổi hoặc trang đăng nhập có xác minh thì dừng cả lô; 3 xe liên tiếp lỗi hệ thống thì tạm dừng).
+- Vị trí các ô trên form nằm ở `app/robot/form_kv17.json`. Các ô đánh dấu `"xac_nhan_vi_tri": false` mới suy từ
+  file Excel, cần đối chiếu form thật. Khi Hải quan đổi giao diện chỉ sửa file này.
+- Trước khi chạy thật: tạo một lô **chạy thử (lưu nháp)** với 1 xe, kiểm tra trên PTVTXNC, chỉnh `form_kv17.json` nếu cần.
+- Kiểm thử robot dùng trang giả lập `tests/mock_kv17` (không phải giao diện thật). Nếu Chromium không ở chỗ mặc định,
+  đặt `PTXNC_CHROMIUM_PATH`.
 
 ## Cấu trúc mã
 
@@ -65,6 +80,10 @@ app/
   services/lo.py       tạo lô, đọc bảng dán / Excel, kiểm tra lô
   services/excel.py    file mẫu nhập, template hàng hóa 5.4, báo cáo lô
   security.py          băm mật khẩu website, mã hóa mật khẩu Hải quan
+  robot/kv17.py        điều khiển trang PTVTXNC (Playwright)
+  robot/form_kv17.json cấu hình vị trí ô trên form (mục 7.3)
+  robot/chay.py        hàng đợi, khóa dòng, chống trùng, thử lại, tạm dừng (mục 7.2, 7.4)
+  robot/worker.py      tiến trình robot
   web/                 các trang (FastAPI + Jinja2)
 tests/                 kiểm thử (dữ liệu giả, không dùng dữ liệu cá nhân thật)
 ```

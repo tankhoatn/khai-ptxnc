@@ -23,6 +23,8 @@ from ..models import (
 from ..services import excel
 from ..services import lo as lo_sv
 from ..services.to_khai import dung_du_lieu_to_khai
+from ..robot.chay import bat_dau_lo
+from ..models import NhatKyNop, TrangThaiLo
 from .common import flash, luu_tep, nguoi_dung_hien_tai, render
 
 router = APIRouter()
@@ -142,6 +144,31 @@ async def chung_tu_lo(id: int, request: Request, tep: UploadFile = File(...), db
     return RedirectResponse(f"/lo/{id}", status_code=303)
 
 
+@router.post("/lo/{id}/khai")
+def khai_tu_dong(id: int, request: Request, db: Session = Depends(get_db),
+                 nd: NguoiDung = Depends(nguoi_dung_hien_tai)):
+    lo = _lo(db, id)
+    if not nd.hq_ten_dang_nhap or not nd.hq_mat_khau_ma_hoa:
+        flash(request, "Khai báo tài khoản PTVTXNC ở trang Tài khoản trước khi chạy robot", "loi")
+        return RedirectResponse(f"/lo/{id}", status_code=303)
+    lo.nguoi_dung_id = nd.id
+    so = bat_dau_lo(db, lo)
+    db.commit()
+    flash(request, f"Đã đưa {so} xe vào hàng đợi khai" if so else "Không có xe nào Sẵn sàng", "ok" if so else "loi")
+    return RedirectResponse(f"/lo/{id}", status_code=303)
+
+
+@router.post("/lo/{id}/tam-dung")
+def tam_dung(id: int, request: Request, db: Session = Depends(get_db), nd: NguoiDung = Depends(nguoi_dung_hien_tai)):
+    lo = _lo(db, id)
+    if lo.trang_thai == TrangThaiLo.DANG_CHAY:
+        lo.trang_thai = TrangThaiLo.TAM_DUNG
+        lo.ly_do_dung = "Người dùng tạm dừng"
+        db.commit()
+        flash(request, "Robot sẽ dừng sau khi khai xong xe đang khai")
+    return RedirectResponse(f"/lo/{id}", status_code=303)
+
+
 @router.get("/lo/{id}/bao-cao.xlsx")
 def bao_cao(id: int, db: Session = Depends(get_db), nd: NguoiDung = Depends(nguoi_dung_hien_tai)):
     lo = _lo(db, id)
@@ -155,7 +182,9 @@ def xem_dong(id: int, dong_id: int, request: Request, db: Session = Depends(get_
              nd: NguoiDung = Depends(nguoi_dung_hien_tai)):
     lo = _lo(db, id)
     d = _dong(lo, dong_id)
-    return render(request, "lo/dong.html", nd, db, lo=lo, d=d, du_lieu=d.snapshot or dung_du_lieu_to_khai(d))
+    nhat_ky = db.scalars(select(NhatKyNop).where(NhatKyNop.dong_lo_id == d.id).order_by(NhatKyNop.id.desc())).all()
+    return render(request, "lo/dong.html", nd, db, lo=lo, d=d, du_lieu=d.snapshot or dung_du_lieu_to_khai(d),
+                  nhat_ky=nhat_ky)
 
 
 @router.post("/lo/{id}/dong/{dong_id}/sua")
@@ -209,6 +238,24 @@ def xac_nhan(id: int, dong_id: int, request: Request, db: Session = Depends(get_
     return RedirectResponse(request.headers.get("referer") or f"/lo/{id}", status_code=303)
 
 
+@router.post("/lo/{id}/dong/{dong_id}/chay-lai")
+def chay_lai(id: int, dong_id: int, request: Request, db: Session = Depends(get_db),
+             nd: NguoiDung = Depends(nguoi_dung_hien_tai)):
+    lo = _lo(db, id)
+    d = _dong(lo, dong_id)
+    if d.trang_thai in (TrangThaiDong.LOI_DU_LIEU, TrangThaiDong.LOI_HE_THONG, TrangThaiDong.CAN_KIEM_TRA,
+                        TrangThaiDong.CHO_THU_LAI):
+        d.trang_thai = TrangThaiDong.MOI
+        d.so_lan_thu = 0
+        d.thu_lai_sau = None
+        lo_sv.kiem_tra_lo(db, lo)
+        if lo.trang_thai != TrangThaiLo.DANG_CHAY and d.trang_thai == TrangThaiDong.SAN_SANG:
+            bat_dau_lo(db, lo)
+        db.commit()
+        flash(request, f"Dòng {d.stt}: {d.nhan_trang_thai}")
+    return RedirectResponse(f"/lo/{id}/dong/{dong_id}", status_code=303)
+
+
 @router.post("/lo/{id}/dong/{dong_id}/khai-tay")
 def khai_tay(id: int, dong_id: int, request: Request, db: Session = Depends(get_db),
              nd: NguoiDung = Depends(nguoi_dung_hien_tai)):
@@ -256,3 +303,21 @@ def template_hang_hoa(id: int, dong_id: int, db: Session = Depends(get_db),
     data = excel.template_hang_hoa(d.snapshot or dung_du_lieu_to_khai(d))
     return Response(data, media_type=XLSX, headers={
         "Content-Disposition": f'attachment; filename="template_hang_hoa_{d.bien_kiem_soat}_{d.stt}.xlsx"'})
+
+
+@router.get("/lo/{id}/anh/{nk_id}")
+def anh_man_hinh(id: int, nk_id: int, db: Session = Depends(get_db), nd: NguoiDung = Depends(nguoi_dung_hien_tai)):
+    from pathlib import Path
+
+    from fastapi.responses import FileResponse
+
+    from ..config import get_settings
+
+    nk = db.get(NhatKyNop, nk_id)
+    if nk is None or not nk.anh_man_hinh:
+        raise HTTPException(404)
+    p = Path(nk.anh_man_hinh).resolve()
+    goc = get_settings().storage_dir.resolve()
+    if goc not in p.parents:
+        raise HTTPException(404)
+    return FileResponse(p)

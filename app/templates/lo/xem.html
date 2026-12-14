@@ -11,6 +11,9 @@
   · Giấy phép {{ lo.giay_phep.so_giay_phep }} cấp {{ lo.giay_phep.ngay_cap|ngay }}, thời hạn {{ lo.giay_phep.thoi_han(lo.ngay_khai)|ngay }}
   · {% if lo.che_do_nop == 'luu_nhap' %}<b>Chạy thử: lưu nháp</b>{% else %}Lưu và nộp{% endif %}
 </p>
+{% if lo.trang_thai == TT_LO.DANG_CHAY %}<meta http-equiv="refresh" content="10">
+<div class="flash">Robot đang khai lô này, trang tự cập nhật mỗi 10 giây.</div>{% endif %}
+{% if lo.trang_thai == TT_LO.TAM_DUNG %}<div class="flash loi">Lô đang tạm dừng{% if lo.ly_do_dung %}: {{ lo.ly_do_dung }}{% endif %}</div>{% endif %}
 <p class="tags">
   {% for k, v in dem.items() %}<span class="tt tt-{{ k }}">{{ TT_DONG.NHAN[k] }}: {{ v }}</span>{% endfor %}
 </p>
@@ -40,7 +43,13 @@
   {% if dem.get(TT_DONG.CHO_XAC_NHAN) %}
   <form method="post" action="/lo/{{ lo.id }}/xac-nhan-tat-ca"><button class="warn">Xác nhận mọi cảnh báo</button></form>
   {% endif %}
-  <button disabled title="Robot khai kv17 có trong bản kế tiếp">Khai tự động ({{ dem.get(TT_DONG.SAN_SANG, 0) }} xe sẵn sàng)</button>
+  {% if lo.trang_thai == TT_LO.DANG_CHAY %}
+  <form method="post" action="/lo/{{ lo.id }}/tam-dung"><button class="warn">Tạm dừng robot</button></form>
+  {% else %}
+  <form method="post" action="/lo/{{ lo.id }}/khai" onsubmit="return confirm('Robot sẽ {{ 'lưu nháp' if lo.che_do_nop == 'luu_nhap' else 'LƯU VÀ NỘP' }} từng xe Sẵn sàng lên PTVTXNC. Tiếp tục?')">
+    <button {% if not dem.get(TT_DONG.SAN_SANG) %}disabled{% endif %}>Khai tự động ({{ dem.get(TT_DONG.SAN_SANG, 0) }} xe sẵn sàng)</button>
+  </form>
+  {% endif %}
 </div>
 
 <div class="scroll">

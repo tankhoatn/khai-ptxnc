@@ -73,7 +73,23 @@
   {% endfor %}
 </section>
 
+<section class="card">
+  <h2>Nhật ký nộp</h2>
+  {% if d.loi_cuoi %}<p class="err">Lỗi cuối: {{ d.loi_cuoi }}</p>{% endif %}
+  <table>
+    <tr><th>Lần</th><th>Thời điểm</th><th>Bước</th><th>Kết quả</th><th>Thông báo</th><th>Ảnh</th></tr>
+    {% for n in nhat_ky %}
+    <tr><td>{{ n.lan_thu }}</td><td>{{ n.thoi_diem.strftime('%d/%m/%Y %H:%M:%S') if n.thoi_diem else '' }}</td><td>{{ n.buoc }}</td>
+        <td>{{ n.ket_qua }}</td><td>{{ n.thong_bao_loi or '' }}</td>
+        <td>{% if n.anh_man_hinh %}<a href="/lo/{{ lo.id }}/anh/{{ n.id }}" target="_blank">Xem</a>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">Chưa khai lần nào</td></tr>{% endfor %}
+  </table>
+</section>
+
 <div class="actions">
+  {% if d.trang_thai in [TT_DONG.LOI_DU_LIEU, TT_DONG.LOI_HE_THONG, TT_DONG.CAN_KIEM_TRA, TT_DONG.CHO_THU_LAI] %}
+  <form method="post" action="/lo/{{ lo.id }}/dong/{{ d.id }}/chay-lai"><button>Chạy lại dòng</button></form>
+  {% endif %}
   {% if not khoa %}
   <form method="post" action="/lo/{{ lo.id }}/dong/{{ d.id }}/khai-tay"><button>Đánh dấu khai tay</button></form>
   <form method="post" action="/lo/{{ lo.id }}/dong/{{ d.id }}/xoa" onsubmit="return confirm('Xóa dòng này?')"><button class="danger">Xóa dòng</button></form>

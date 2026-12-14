@@ -243,6 +243,7 @@ class LoKhai(TimestampMixin, Base):
     che_do_nop: Mapped[str] = mapped_column(String(20), default=NOP_LUU_VA_NOP)
     trang_thai: Mapped[str] = mapped_column(String(20), default=TrangThaiLo.NHAP)
     chung_tu_chung: Mapped[str | None] = mapped_column(String(500))  # tệp chứng từ dùng cho cả lô
+    ly_do_dung: Mapped[str | None] = mapped_column(Text)  # lý do robot tạm dừng lô
 
     cua_khau: Mapped[CuaKhau] = relationship()
     giay_phep: Mapped[GiayPhep] = relationship()
@@ -286,6 +287,7 @@ class DongLo(TimestampMixin, Base):
     loi_cuoi: Mapped[str | None] = mapped_column(Text)
     so_lan_thu: Mapped[int] = mapped_column(Integer, default=0)
     khoa_boi: Mapped[str | None] = mapped_column(String(50))  # robot đang giữ dòng
+    thu_lai_sau: Mapped[datetime | None] = mapped_column(DateTime)  # lỗi mạng: thời điểm được thử lại
 
     lo: Mapped[LoKhai] = relationship(back_populates="dong")
     tai_xe: Mapped[TaiXe | None] = relationship()

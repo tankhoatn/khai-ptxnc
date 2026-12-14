@@ -34,7 +34,9 @@ GIAY_PHEP_CHUNG = dict(
     ngay_cap=date(2025, 12, 4),
     co_quan_cap="UBND tỉnh Tây Ninh",
     loai="Chung",
-    thoi_han_co_dinh=None,  # tự tính 31/12 năm khai
+    # Anh Khoa chốt 13/12: thống nhất thời hạn 31/12/2027 cho mọi tờ khai (như trên form).
+    # Để None nếu muốn tự tính 31/12 của năm khai.
+    thoi_han_co_dinh=date(2027, 12, 31),
     mac_dinh=True,
 )
 

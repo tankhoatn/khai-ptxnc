@@ -73,7 +73,7 @@ tests/                 kiểm thử (dữ liệu giả, không dùng dữ liệu
 
 - **Tờ khai hàng** lưu thành danh mục riêng (số tờ khai 12 số, ngày, trọng lượng tờ khai). Dòng lô chỉ giữ
   số tờ khai và trọng lượng trên xe, nên một tờ khai chia nhiều xe được cộng dồn để kiểm tra K22.
-- **Thời hạn giấy phép**: để trống ô "Thời hạn cố định" thì tự tính 31/12 của năm khai (đặc tả 1.0, mục 3.3);
-  nhập ngày cụ thể (ví dụ 31/12/2027) thì mọi tờ khai dùng ngày đó.
+- **Thời hạn giấy phép**: giấy phép 9748/UBND-NC khởi tạo với thời hạn cố định 31/12/2027, mọi tờ khai dùng chung
+  ngày này. Xóa ô "Thời hạn cố định" trong danh mục Giấy phép thì hệ thống tự tính 31/12 của năm khai.
 - **Xe Campuchia** không có số máy: để trống khi lưu, hệ thống ghi `NIL`. Xe Việt Nam ghi NIL bị chặn (K02).
 - Dữ liệu cá nhân thật (CCCD, tên lái xe) không đưa vào repo.

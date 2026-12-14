@@ -47,7 +47,7 @@ def test_nhap_va_kiem_tra_lo(danh_muc):
     assert snap["buoc_3"]["so_may"] == "NIL"
     assert snap["buoc_4"]["so_giay_phep"] == "9748/UBND-NC"
     assert snap["buoc_4"]["ngay_cap"] == "04/12/2025"
-    assert snap["buoc_4"]["thoi_han"] == "31/12/2026"
+    assert snap["buoc_4"]["thoi_han"] == "31/12/2027"
     assert snap["buoc_4"]["pham_vi_hoat_dong"] == "Việt Nam - Campuchia (Phước Tân - Bosmon)"
     assert snap["buoc_5"]["ma_dia_diem_xep_hang"] == "45BDG01"
     assert snap["buoc_5"]["ten_dia_diem_xep_hang"] == "CK PHUOC TAN"
